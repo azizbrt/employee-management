@@ -73,19 +73,19 @@ pipeline {
                     usernameVariable: 'DOCKERHUB_USER',
                     passwordVariable: 'DOCKERHUB_PASS'
                 )]) {
-                    bat '''
-                        @echo off
-                        echo %DOCKERHUB_PASS% | docker login -u %DOCKERHUB_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
+                   bat '''
+    @echo off
+    powershell -NoProfile -NonInteractive -Command "$env:DOCKERHUB_PASS | docker login -u $env:DOCKERHUB_USER --password-stdin"
+    if errorlevel 1 exit /b 1
 
-                        docker tag %BACKEND_IMAGE%:latest %DOCKERHUB_USER%/%BACKEND_IMAGE%:latest
-                        if errorlevel 1 exit /b 1
+    docker tag %BACKEND_IMAGE%:latest %DOCKERHUB_USER%/%BACKEND_IMAGE%:latest
+    if errorlevel 1 exit /b 1
 
-                        docker push %DOCKERHUB_USER%/%BACKEND_IMAGE%:latest
-                        if errorlevel 1 exit /b 1
+    docker push %DOCKERHUB_USER%/%BACKEND_IMAGE%:latest
+    if errorlevel 1 exit /b 1
 
-                        docker logout
-                    '''
+    docker logout
+'''
                 }
             }
         }
