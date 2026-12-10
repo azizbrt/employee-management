@@ -90,31 +90,31 @@ pipeline {
             }
         }
 
-        stage('Push Docker Image - Frontend') {
-            steps {
-                echo 'Pushing frontend image to Docker Hub'
+stage('Push Docker Image - Frontend') {
+    steps {
+        echo 'Pushing frontend image to Docker Hub'
 
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-cred',
-                    usernameVariable: 'DOCKERHUB_USER',
-                    passwordVariable: 'DOCKERHUB_PASS'
-                )]) {
-                    bat '''
-                        @echo off
-                        echo %DOCKERHUB_PASS% | docker login -u %DOCKERHUB_USER% --password-stdin
-                        if errorlevel 1 exit /b 1
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhub-cred',
+            usernameVariable: 'DOCKERHUB_USER',
+            passwordVariable: 'DOCKERHUB_PASS'
+        )]) {
+            bat '''
+                @echo off
+                powershell -NoProfile -NonInteractive -Command "$env:DOCKERHUB_PASS | docker login -u $env:DOCKERHUB_USER --password-stdin"
+                if errorlevel 1 exit /b 1
 
-                        docker tag %FRONTEND_IMAGE%:latest %DOCKERHUB_USER%/%FRONTEND_IMAGE%:latest
-                        if errorlevel 1 exit /b 1
+                docker tag %FRONTEND_IMAGE%:latest %DOCKERHUB_USER%/%FRONTEND_IMAGE%:latest
+                if errorlevel 1 exit /b 1
 
-                        docker push %DOCKERHUB_USER%/%FRONTEND_IMAGE%:latest
-                        if errorlevel 1 exit /b 1
+                docker push %DOCKERHUB_USER%/%FRONTEND_IMAGE%:latest
+                if errorlevel 1 exit /b 1
 
-                        docker logout
-                    '''
-                }
-            }
+                docker logout
+            '''
         }
+    }
+}
 
         stage('Déploiement avec Docker Compose') {
             steps {
